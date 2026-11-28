@@ -457,6 +457,39 @@ def route_harness(leaf: str) -> tuple[bool, str]:
     return True, ""
 
 
+def site_domain_agrees() -> tuple[bool, str]:
+    """Whether a site repository's three domain declarations hold one value.
+
+    A site names its domain in `site.json` (what Docusaurus builds links
+    against), in `static/CNAME` (what the build copies into the published
+    output) and in a root `CNAME` (which GitHub manages and recreates). Three
+    files, one fact - and a mismatch sends the certificate, the canonical URLs
+    and the published host to different places, which fails in a way nobody
+    sees until a browser does.
+    """
+    site = ROOT / "serv8-site"
+    if not site.is_dir():
+        return True, ""
+
+    declared = json.loads((site / "site.json").read_text()).get("domain", "")
+    seen = {"site.json": declared}
+
+    for relative in ["static/CNAME", "CNAME"]:
+        path = site / relative
+        if path.is_file():
+            seen[relative] = path.read_text().strip()
+
+    distinct = set(seen.values())
+    if len(distinct) != 1:
+        detail = ", ".join(f"{name}={value!r}" for name, value in seen.items())
+        return False, f"serv8-site: the domain is declared inconsistently ({detail})"
+
+    if not declared:
+        return False, "serv8-site: site.json declares no domain"
+
+    return True, ""
+
+
 def drift() -> bool:
     """Check the code still matches the documents."""
     report = Report("drift")
@@ -515,6 +548,10 @@ def drift() -> bool:
         harnessed, reason = route_harness(leaf)
         if not harnessed:
             report.fail(reason)
+
+    agreed, reason = site_domain_agrees()
+    if not agreed:
+        report.fail(reason)
 
     crates_dir = ROOT / "serv8-sdk" / "crates"
     if crates_dir.is_dir():
