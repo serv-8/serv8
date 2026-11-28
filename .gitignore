@@ -1,0 +1,31 @@
+# Child repositories - independent GitHub repos (GitHub org Serv8-dev) placed
+# alongside on disk. The group repo tracks ONLY the group-level docs + build
+# files, exactly like every other vertical group repo.
+/serv8-*/
+
+# Local-only vertical backlog: the platform's single backlog lives in
+# ../sentin8/backlog.md; this file is a working scratch backlog.
+/BACKLOG.md
+
+# Local environment (never commit secrets/DSNs)
+/.env
+/.env.*
+
+# Temporary files (AGENTS.md discipline: scratch under .tmp/)
+/.tmp/
+/.run/
+
+# Build artifacts
+/target
+target/
+*/target/
+
+# sqlx offline caches are COMMITTED (.sqlx/) - consumer builds run offline.
+# Cargo.lock is COMMITTED - reproducible pins for a binary/service repo.
+
+# Editor / OS noise
+.DS_Store
+*.swp
+.idea/
+.vscode/
+/.github/

@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: Copyright Logically Magic Inc. <hello@logicallymagic.com>
+# SPDX-FileCopyrightText: Copyright Hamid Jahanzad <Hamid@Jahanzad.com>
+# SPDX-FileCopyrightText: Copyright Contributors to the Serv8
+# SPDX-License-Identifier: Apache-2.0
+
+# Makefile - serv8/ vertical group (the bank8/hotel8/wallet8 pattern).
+#
+# Group build in DAG order: the serv8-sdk facade first, then the services.
+# There is NO docker-compose here: the platform group (../sentin8/) owns the
+# dev infrastructure (PostgreSQL + Valkey), and this vertical's services
+# consume it over their certificate identity. Each child service repo is an
+# independent Cargo workspace, so this file is convenience, not necessity.
+#
+# Design references: serv8/DESIGN.md §1 (scope), registry.md (registration
+# contract), sentin8-architecture-principles.md §2.1 (crate namespace).
+
+SHELL := /bin/bash
+CARGO ?= cargo
+CLI ?= ../sentin8/target/release/sentin8-cli
+
+# The sqlx checked macros build against COMMITTED .sqlx offline caches (the
+# platform Makefile build-one convention: builds never connect). Regenerate
+# with `make sqlx-prepare` against the live dev database.
+sqlx_env = set -a; [ -f ../.env ] && . ../.env; set +a; export SQLX_OFFLINE=true
+
+SERVICES := agent catalog ticket problem cmdb change secops ops supplier csi mcp
+SDK_DIR := serv8-sdk
+
+.PHONY: help init enroll build build-sdk build-services test sqlx-prepare clean status
+
+help: ## Show this help
+	@echo "serv8/ vertical group"
+	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+
+init: ## Create the serv8 database and apply every service's SQL
+	$(CLI) vertical init $(SERVICES)
+
+enroll: ## Register services, scopes, triggers and schedules with the platform
+	$(CLI) vertical enroll $(SERVICES)
+
+build: build-sdk build-services ## Build the group in DAG order
+
+build-sdk: ## Build the serv8 namespace facade workspace
+	cd $(SDK_DIR) && $(CARGO) build --workspace --release
+
+build-services: ## Build every service
+	@set -e; for s in $(SERVICES); do \
+		echo "== serv8-$$s"; \
+		( cd serv8-$$s && $(CARGO) build --workspace --release ); \
+	done
+
+test: ## Run every service's test suite
+	@set -e; for s in $(SERVICES); do \
+		echo "== serv8-$$s"; \
+		( cd serv8-$$s && $(sqlx_env) && $(CARGO) test --workspace ); \
+	done
+
+sqlx-prepare: ## Regenerate the .sqlx offline caches against the live dev DB
+	@set -e; for s in $(SERVICES); do \
+		echo "== serv8-$$s"; \
+		( cd serv8-$$s && $(sqlx_env) && unset SQLX_OFFLINE && $(CARGO) sqlx prepare --workspace ); \
+	done
+
+status: ## Show this vertical's services in the captain fleet
+	$(CLI) captain status | grep -E "serv8-" || true
+
+clean: ## Remove build output for every service
+	@for s in $(SERVICES); do ( cd serv8-$$s && $(CARGO) clean ); done

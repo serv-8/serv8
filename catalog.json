@@ -1,0 +1,57 @@
+[
+  {
+    "service_type": "serv8:catalog",
+    "binary": "serv8-catalog",
+    "database_env_vars": ["SERV8_CATALOG_DATABASE_URL"]
+  },
+  {
+    "service_type": "serv8:ticket",
+    "binary": "serv8-ticket",
+    "database_env_vars": ["SERV8_TICKET_DATABASE_URL"]
+  },
+  {
+    "service_type": "serv8:problem",
+    "binary": "serv8-problem",
+    "database_env_vars": ["SERV8_PROBLEM_DATABASE_URL"]
+  },
+  {
+    "service_type": "serv8:cmdb",
+    "binary": "serv8-cmdb",
+    "database_env_vars": ["SERV8_CMDB_DATABASE_URL"]
+  },
+  {
+    "service_type": "serv8:change",
+    "binary": "serv8-change",
+    "database_env_vars": ["SERV8_CHANGE_DATABASE_URL"]
+  },
+  {
+    "service_type": "serv8:secops",
+    "binary": "serv8-secops",
+    "database_env_vars": ["SERV8_SECOPS_DATABASE_URL"]
+  },
+  {
+    "service_type": "serv8:ops",
+    "binary": "serv8-ops",
+    "database_env_vars": ["SERV8_OPS_DATABASE_URL"]
+  },
+  {
+    "service_type": "serv8:supplier",
+    "binary": "serv8-supplier",
+    "database_env_vars": ["SERV8_SUPPLIER_DATABASE_URL"]
+  },
+  {
+    "service_type": "serv8:csi",
+    "binary": "serv8-csi",
+    "database_env_vars": ["SERV8_CSI_DATABASE_URL"]
+  },
+  {
+    "service_type": "serv8:agent",
+    "binary": "serv8-agent",
+    "database_env_vars": ["SERV8_AGENT_DATABASE_URL"]
+  },
+  {
+    "service_type": "serv8:mcp",
+    "binary": "serv8-mcp",
+    "database_env_vars": []
+  }
+]
