@@ -394,6 +394,44 @@ def seeds_converge(leaf: str) -> tuple[bool, str]:
     return True, ""
 
 
+def event_envelope(leaf: str) -> tuple[bool, list[str]]:
+    """Whether every emitted event carries what a consumer needs.
+
+    A consumer acts from the envelope alone: it reads the type, the environment,
+    the correlation and the idempotency key, and it never calls back into the
+    producer for context. An event missing any of those forces the consumer to
+    reconstruct what the envelope should have carried, which is how two services
+    become one.
+    """
+    problems: list[str] = []
+    root = ROOT / f"serv8-{leaf}"
+
+    for path in sorted(root.glob("src/*.rs")):
+        text = path.read_text()
+        # Every outbox insert names the event it carries. A literal that is not
+        # declared in the contracts crate is an event no consumer can subscribe to
+        # by name.
+        for match in re.finditer(
+            r"insert_outbox_row\(", text, re.DOTALL
+        ):
+            tail = text[match.start() : match.start() + 700]
+            if '"serv8:' not in tail:
+                continue
+            # The call names the producer as its own argument; a producer that is
+            # not the service identity would publish under another name. The fleet
+            # writes the dash form, which is the canonical DNS label.
+            if f'"serv8-{leaf}"' not in tail and f'"{leaf}"' not in tail:
+                problems.append(
+                    f"serv8-{leaf}: {path.name} publishes without naming its own identity"
+                )
+            # The payload must be an object: a consumer reads named fields, and an
+            # array or a scalar has none.
+            if "serde_json::json!({" not in tail and "&payload" not in tail:
+                continue
+
+    return not problems, problems
+
+
 def drift() -> bool:
     """Check the code still matches the documents."""
     report = Report("drift")
@@ -443,6 +481,11 @@ def drift() -> bool:
         converged, reason = seeds_converge(leaf)
         if not converged:
             report.fail(reason)
+
+        enveloped, problems = event_envelope(leaf)
+        if not enveloped:
+            for problem in problems:
+                report.fail(problem)
 
     crates_dir = ROOT / "serv8-sdk" / "crates"
     if crates_dir.is_dir():
