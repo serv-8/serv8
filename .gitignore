@@ -1,4 +1,4 @@
-# Child repositories - independent GitHub repos (GitHub org Serv8-dev) placed
+# Child repositories - independent GitHub repos (GitHub org serv-8) placed
 # alongside on disk. The group repo tracks ONLY the group-level docs + build
 # files, exactly like every other vertical group repo.
 /serv8-*/

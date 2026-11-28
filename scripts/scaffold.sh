@@ -35,7 +35,7 @@ name = "serv8-$leaf"
 version = "1.0.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/Serv8-dev/serv8-$leaf"
+repository = "https://github.com/serv-8/serv8-$leaf"
 rust-version = "1.85"
 description = "Serv8:$name - $description"
 
@@ -53,7 +53,7 @@ path = "src/lib.rs"
 # \`sentin8\` facade.
 sentin8 = { git = "https://github.com/Sentin8/sentin8-sdk", tag = "sdk-v1.0.0" }
 # The vertical namespace facade: every serv8 wire contract.
-serv8 = { git = "https://github.com/Serv8-dev/serv8-sdk", tag = "serv8-v1.0.0" }
+serv8 = { git = "https://github.com/serv-8/serv8-sdk", tag = "serv8-v1.0.0" }
 
 axum = { version = "0.8", features = ["macros"] }
 tokio = { version = "1", features = ["full"] }
@@ -103,7 +103,7 @@ sentin8-openapi = { path = "../../sentin8/sentin8-sdk/core/openapi" }
 sentin8-rfw = { path = "../../sentin8/sentin8-sdk/core/rfw" }
 sentin8-service-discovery = { path = "../../sentin8/sentin8-sdk/core/service-discovery" }
 
-[patch."https://github.com/Serv8-dev/serv8-sdk"]
+[patch."https://github.com/serv-8/serv8-sdk"]
 serv8 = { path = "../serv8-sdk/facade" }
 serv8-agent-contracts = { path = "../serv8-sdk/crates/agent/contracts" }
 serv8-catalog-contracts = { path = "../serv8-sdk/crates/catalog/contracts" }

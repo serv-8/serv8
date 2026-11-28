@@ -18,7 +18,7 @@ release carriers.
   implements).
 - `catalog.json` captain catalogue entries for every service.
 - The eleven service repositories, each an independent workspace under the
-  `Serv8-dev` organisation: `serv8-agent`, `serv8-catalog`, `serv8-ticket`,
+  `serv-8` organisation: `serv8-agent`, `serv8-catalog`, `serv8-ticket`,
   `serv8-cmdb`, `serv8-change`, `serv8-problem`, `serv8-ops`, `serv8-secops`,
   `serv8-supplier`, `serv8-csi`, `serv8-mcp`.
 - `serv8-sdk`: the `serv8` namespace facade and the eleven contract crates.
