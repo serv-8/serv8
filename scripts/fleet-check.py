@@ -432,6 +432,31 @@ def event_envelope(leaf: str) -> tuple[bool, list[str]]:
     return not problems, problems
 
 
+def route_harness(leaf: str) -> tuple[bool, str]:
+    """Whether a service has the router harness that proves its boundary.
+
+    Every service must have one, because the properties it establishes only exist
+    at the boundary: that each declared route is reachable, that an unauthenticated
+    request is refused on all of them, and that the OpenAPI document and the router
+    agree. A service without the harness can still pass its unit tests while
+    serving a route to anybody.
+    """
+    path = ROOT / f"serv8-{leaf}" / "tests" / "routes.rs"
+    if not path.is_file():
+        return False, f"serv8-{leaf} has no route harness (tests/routes.rs)"
+
+    text = path.read_text()
+    for property_name in [
+        "every_declared_route_is_reachable",
+        "an_unknown_route_is_still_a_not_found",
+        "a_wrong_method_is_refused_as_such",
+        "covers_every_declared_route",
+    ]:
+        if property_name not in text:
+            return False, f"serv8-{leaf} route harness lacks {property_name}"
+    return True, ""
+
+
 def drift() -> bool:
     """Check the code still matches the documents."""
     report = Report("drift")
@@ -486,6 +511,10 @@ def drift() -> bool:
         if not enveloped:
             for problem in problems:
                 report.fail(problem)
+
+        harnessed, reason = route_harness(leaf)
+        if not harnessed:
+            report.fail(reason)
 
     crates_dir = ROOT / "serv8-sdk" / "crates"
     if crates_dir.is_dir():
