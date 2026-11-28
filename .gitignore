@@ -29,3 +29,7 @@ target/
 .idea/
 .vscode/
 /.github/
+
+# Python bytecode from the generator scripts
+__pycache__/
+*.pyc
