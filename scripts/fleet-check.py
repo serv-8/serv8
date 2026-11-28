@@ -354,6 +354,46 @@ def contract_events(leaf: str) -> set[str]:
     return set(re.findall(r'"(serv8:[a-z_]+:[a-z_:]+)"', block))
 
 
+def seeds_converge(leaf: str) -> tuple[bool, str]:
+    """Whether a service's seeds are idempotent upserts.
+
+    A re-run of `vertical init` must converge rather than silently skip. A bare
+    INSERT makes the second run fail on the unique key, and an operator who has
+    learned to ignore that failure has learned to ignore the failure that matters.
+    """
+    path = ROOT / f"serv8-{leaf}" / "sql" / "init.sql"
+    if not path.is_file():
+        return True, ""
+    text = path.read_text()
+
+    statements = re.findall(
+        r"INSERT INTO\s+[a-z_]+\.([a-z_]+)[^;]*;", text, re.IGNORECASE | re.DOTALL
+    )
+    # Only seed rows converge; an INSERT inside a handler is not a seed, and the
+    # audit journal and outbox are written by the shell rather than seeded.
+    for match in re.finditer(r"INSERT INTO\s+[a-z_]+\.([a-z_]+)([^;]*);", text, re.IGNORECASE | re.DOTALL):
+        table, body = match.group(1), match.group(2)
+        if table in {"outbox", "audit_journal"}:
+            continue
+        # A fixed env id is the platform's system environment, so those seeds are
+        # platform rows rather than tenant data and carry their own env_id.
+        if "ON CONFLICT" not in body.upper():
+            return False, f"serv8-{leaf}: the seed into {table} is not an upsert; a re-run would collide"
+    for name in statements:
+        if name in {"outbox", "audit_journal"}:
+            continue
+        # Tenant seed rows must carry an env_id: a seed without one is a row in no
+        # environment, and no policy can scope it.
+        for match in re.finditer(
+            r"INSERT INTO\s+[a-z_]+\.%s\s*\(([^)]*)\)" % re.escape(name),
+            text,
+            re.IGNORECASE,
+        ):
+            if "env_id" not in match.group(1):
+                return False, f"serv8-{leaf}: the seed into {name} carries no env_id"
+    return True, ""
+
+
 def drift() -> bool:
     """Check the code still matches the documents."""
     report = Report("drift")
@@ -398,6 +438,11 @@ def drift() -> bool:
                 report.fail(
                     f"serv8-{leaf} emits {event}, which the contracts crate does not declare"
                 )
+
+    for leaf in EXPECTED_LEAVES:
+        converged, reason = seeds_converge(leaf)
+        if not converged:
+            report.fail(reason)
 
     crates_dir = ROOT / "serv8-sdk" / "crates"
     if crates_dir.is_dir():
