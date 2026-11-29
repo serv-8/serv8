@@ -27,6 +27,14 @@ SERVICES := agent catalog ticket problem cmdb change secops ops supplier csi mcp
 SDK_DIR := serv8-sdk
 APPS := desk portal admin board approvals
 
+# Build identity stamps (sentin8-build-info README §3): the health payload's
+# `version`/`build` fields come from these, so captain's VERSION column is
+# populated. Omit them and every instance reports an empty version. The stamps
+# ride the SAME shell line as the cargo command - make runs each recipe line in
+# its own shell, so a standalone `export` would evaporate. `git rev-parse` runs
+# AFTER the `cd` into the repo, so it resolves that repo's own HEAD.
+stamp_env = SENTIN8_BUILD_PROFILE=$(if $(RELEASE),release,debug) SENTIN8_GIT_SHA=$$(git rev-parse --short HEAD 2>/dev/null)
+
 .PHONY: help init enroll build build-sdk build-services build-apps test test-apps e2e test-e2e sqlx-prepare clean status
 
 help: ## Show this help
@@ -42,14 +50,13 @@ enroll: ## Register services, scopes, triggers and schedules with the platform
 build: build-sdk build-services build-apps ## Build the group in DAG order (SDK, services, apps)
 
 build-sdk: ## Build the serv8 namespace facade workspace
-	cd $(SDK_DIR) && $(CARGO) build --workspace --release
+	cd $(SDK_DIR) && $(call stamp_env) $(CARGO) build --workspace --release
 
 build-services: ## Build every service
 	@set -e; for s in $(SERVICES); do \
 		echo "== serv8-$$s"; \
-		( cd serv8-$$s && $(CARGO) build --workspace --release ); \
+		( cd serv8-$$s && $(call stamp_env) $(CARGO) build --workspace --release ); \
 	done
-
 test: ## Run every service's test suite
 	@set -e; for s in $(SERVICES); do \
 		echo "== serv8-$$s"; \

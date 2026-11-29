@@ -52,6 +52,6 @@
   {
     "service_type": "serv8:mcp",
     "binary": "serv8-mcp",
-    "database_env_vars": []
+    "database_env_vars": ["SERV8_MCP_DATABASE_URL"]
   }
 ]
