@@ -57,9 +57,27 @@ Declared in code, emitted by `--print-registration --section=event_triggers` and
 
 ## Apps
 
-None at enrollment. The operator surfaces are RFW pages served by each service
-through `GET /v1/admin/ui/{page}` and rendered by Sentin8:Dash; there is no
-standalone serv8 Flutter app in this release.
+Five Flutter web apps, each an independent repo registering itself through its
+own `service-registration.json` `apps[]` block. Every app is thin: all backend
+access rides the Sentin8:BFF `/proxy/{service}/...` path, and no token ever
+reaches a client bundle. Each app requests only the scopes that cover its calls.
+
+| App | Repo | Who it serves | Auth mode |
+|---|---|---|---|
+| `Serv8:Desk` | `serv8-desk` | Service desk, problem, config, change, security staff | staff |
+| `Serv8:Portal` | `serv8-portal` | Requesters and customers - raise and track demand | customer |
+| `Serv8:Admin` | `serv8-admin` | Environment admins, service owners, process owners | staff |
+| `Serv8:Board` | `serv8-board` | Availability, capacity and operations owners | staff |
+| `Serv8:Approvals` | `serv8-approvals` | Process owners and CAB members deciding parked gates | staff |
+
+The per-service RFW admin pages (`GET /v1/admin/ui/{page}`, rendered by
+Sentin8:Dash) remain: they are the field-level admin surface, and the apps are
+the role-level surface. The two do not overlap - an app composes cross-record
+work, an RFW page edits one service's definition.
+
+App scopes are the ones each app's client actually calls, declared in the app's
+`service-registration.json`. `Serv8:Approvals` carries the narrowest set (the
+two gate scopes); `Serv8:Admin` the widest (definition and governance writes).
 
 ## SQL
 

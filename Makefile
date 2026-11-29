@@ -25,8 +25,9 @@ sqlx_env = set -a; [ -f ../.env ] && . ../.env; set +a; export SQLX_OFFLINE=true
 
 SERVICES := agent catalog ticket problem cmdb change secops ops supplier csi mcp
 SDK_DIR := serv8-sdk
+APPS := desk portal admin board approvals
 
-.PHONY: help init enroll build build-sdk build-services test sqlx-prepare clean status
+.PHONY: help init enroll build build-sdk build-services build-apps test test-apps sqlx-prepare clean status
 
 help: ## Show this help
 	@echo "serv8/ vertical group"
@@ -38,7 +39,7 @@ init: ## Create the serv8 database and apply every service's SQL
 enroll: ## Register services, scopes, triggers and schedules with the platform
 	$(CLI) vertical enroll $(SERVICES)
 
-build: build-sdk build-services ## Build the group in DAG order
+build: build-sdk build-services build-apps ## Build the group in DAG order (SDK, services, apps)
 
 build-sdk: ## Build the serv8 namespace facade workspace
 	cd $(SDK_DIR) && $(CARGO) build --workspace --release
@@ -55,6 +56,22 @@ test: ## Run every service's test suite
 		( cd serv8-$$s && $(sqlx_env) && $(CARGO) test --workspace ); \
 	done
 
+build-apps: ## Build every Flutter web app (needs the shared sentin8-flutter SDK)
+	@test -d ../sentin8/sentin8-flutter || { \
+		echo "ERROR: ../sentin8/sentin8-flutter missing - clone the platform group" >&2; \
+		exit 1; \
+	}
+	@set -e; for a in $(APPS); do \
+		echo "== serv8-$$a"; \
+		( cd serv8-$$a && flutter pub get && flutter build web --release ); \
+	done
+
+test-apps: ## Analyze and test every Flutter app
+	@set -e; for a in $(APPS); do \
+		echo "== serv8-$$a"; \
+		( cd serv8-$$a && flutter analyze && flutter test ); \
+	done
+
 sqlx-prepare: ## Regenerate the .sqlx offline caches against the live dev DB
 	@set -e; for s in $(SERVICES); do \
 		echo "== serv8-$$s"; \
@@ -64,5 +81,6 @@ sqlx-prepare: ## Regenerate the .sqlx offline caches against the live dev DB
 status: ## Show this vertical's services in the captain fleet
 	$(CLI) captain status | grep -E "serv8-" || true
 
-clean: ## Remove build output for every service
+clean: ## Remove build output for every service and app
 	@for s in $(SERVICES); do ( cd serv8-$$s && $(CARGO) clean ); done
+	@for a in $(APPS); do ( cd serv8-$$a && flutter clean ) || true; done

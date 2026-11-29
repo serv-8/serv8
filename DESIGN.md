@@ -11,7 +11,7 @@
 ## 1. Scope & Context
 
 The vertical owns the `serv8` PostgreSQL **database** (created by
-`sentin8-cli vertical init`), eleven services, the SDK facade, the operator
+`sentin8-cli vertical init`), eleven services, the SDK facade, the five operator
 apps, and the runtime registrations installed by `vertical enroll` (services,
 admin scopes, event triggers, admin UI, service actions, apps). It owns no
 platform infrastructure and holds no platform-database connection.
@@ -21,6 +21,23 @@ contracts (SLA/OLA/UC), tickets, problems and known errors, configuration items
 and their dependency graph, changes and releases, security incidents, service
 availability and capacity records, suppliers and customers, the improvement
 register, and the process-owner / agent-binding governance records.
+
+**The five apps** (`registry.md` § Apps) are the role-level operator surface.
+Each is a Flutter web repo that reads services only through the Sentin8:BFF
+`/proxy/{service}/...` path and holds no token:
+
+| App | Role-level surface | Services it calls |
+|---|---|---|
+| `serv8-desk` | staff workbench - queue, triage, problems, estate, changes, cases | ticket, problem, cmdb, change, secops, catalog, agent |
+| `serv8-portal` | requester self-service - raise, track, self-help | ticket, catalog, problem |
+| `serv8-admin` | definition and governance console | catalog, agent |
+| `serv8-board` | operations board - breach, availability, capacity, DR | ops |
+| `serv8-approvals` | the human decision queue for parked gates | agent |
+
+The field-level admin surface remains the per-service RFW pages served by
+`GET /v1/admin/ui/{page}` and rendered by Sentin8:Dash. The two surfaces do not
+overlap and neither is a second source of truth: both write through the service
+that owns the record.
 
 **What serv8 explicitly does not own:**
 

@@ -57,6 +57,7 @@ model and the process bindings only.
 | `{service}/BUSINESS.md` | Per-service business functionality |
 | `{service}/README.md` | Per-service overview |
 | `{service}/service-registration.json` | The runtime registration contract (service type, M2M grants, event triggers, admin scopes, admin UI) |
+| `serv8-{desk,portal,admin,board,approvals}/` | The five operator apps: each an independent Flutter web repo with its own `PRODUCT.md`, `README.md`, `DESIGN.md`, `BUSINESS.md`, and a `service-registration.json` declaring its `apps[]` listing and scope set |
 
 ## 4. Architecture & High-Level Design
 
@@ -121,6 +122,29 @@ graph TD
     MCP --> CHG
     AUTH -.->|"JWKS + M2M DCR"| vertical
 ```
+
+### The operator apps
+
+Five Flutter web apps sit in front of the fleet, one per kind of person serv8
+serves. Each reads only through the BFF proxy and holds no token.
+
+```mermaid
+graph LR
+    DESK["Serv8:Desk"] -->|"/proxy/*"| BFF
+    PORTAL["Serv8:Portal"] -->|"/proxy/*"| BFF
+    ADMIN["Serv8:Admin"] -->|"/proxy/*"| BFF
+    BOARD["Serv8:Board"] -->|"/proxy/ops"| BFF
+    APPR["Serv8:Approvals"] -->|"/proxy/agent"| BFF
+    BFF["Sentin8:BFF"]
+```
+
+| App | Serves | Reads |
+|---|---|---|
+| Serv8:Desk | staff workbench | ticket, problem, cmdb, change, secops, catalog, agent |
+| Serv8:Portal | requesters | ticket, catalog, problem |
+| Serv8:Admin | definition + governance | catalog, agent |
+| Serv8:Board | operations | ops |
+| Serv8:Approvals | gate decisions | agent |
 
 ### The owner / executor split
 
