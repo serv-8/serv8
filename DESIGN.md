@@ -1,9 +1,11 @@
-# serv8 - Detailed Design Document (Vertical)
+# serv8 - Detailed Design Document (Extension)
 
-> Audience: maintainers, reviewers, and architects modifying the vertical.
-> This document covers what is only visible at the vertical level: the
+> Audience: maintainers, reviewers, and architects modifying the extension.
+> serv8 is an **Extension**, not a Vertical (`sentin8/DESIGN.md` §1.1): its
+> user is the organisation that operates Sentin8, not an external market.
+> This document covers what is only visible at the extension level: the
 > `serv8` database, the cross-service flows, the runtime registration
-> contract, the failure and recovery posture, and the vertical-wide
+> contract, the failure and recovery posture, and the extension-wide
 > invariants. Per-service wire-level and table-level detail lives beside each
 > service in `{service}/DESIGN.md`. Business functionality and the BR-*
 > traceability live in `BUSINESS.md`.

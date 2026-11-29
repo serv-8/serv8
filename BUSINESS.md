@@ -29,7 +29,7 @@ actually operate, under human accountability.
   and routine triage, with humans spending their time on the exceptions, the
   approvals, and the improvement work.
 
-## 2. Business Scope (What the Vertical Provides)
+## 2. Business Scope (What the Extension Provides)
 
 | Capability area | What the business gets |
 |---|---|
@@ -68,7 +68,7 @@ tenant key is the environment, which the platform guarantees globally unique.
 | Audit scope | An auditor sees one environment's decision trail unless separately authorized for another |
 | Holidays and calendars | Two customers on the same platform do not share a holiday calendar by accident |
 
-### What the vertical does not own (business boundary)
+### What the extension does not own (business boundary)
 
 | Concern | Owned by |
 |---|---|

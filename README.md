@@ -1,20 +1,20 @@
-# serv8 - the Sentin8 service management vertical
+# serv8 - the Sentin8 service management extension
 
 > Audience: anyone evaluating or onboarding to serv8. This file is the
-> overview (what the vertical is, why it exists, how it fits the platform).
+> overview (what the extension is, why it exists, how it fits the platform).
 > For wire-level and table-level detail read `DESIGN.md`; for the business
 > functionality and the BR-* requirement traceability read `BUSINESS.md`.
 
 ## 1. Summary
 
-serv8 is the Sentin8 vertical for AI-driven IT service management. It
+serv8 is the Sentin8 **Extension** for AI-driven IT service management. It
 implements the fourteen FitSM processes - service portfolio, service level,
 reporting, availability and continuity, capacity, customer relationship,
 supplier, incident and service request, problem, configuration, change,
 release, information security, and continual improvement - as eleven Rust
 services on the Sentin8 platform.
 
-The vertical's distinguishing property is that every process is executed by
+The extension's distinguishing property is that every process is executed by
 AI agents that are bound to a **named human process owner**. An agent proposes,
 correlates, drafts, and executes within a declared autonomy level; a human owns
 the process, approves the risky step, and remains accountable for the outcome.
