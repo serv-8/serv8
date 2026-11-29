@@ -8,7 +8,7 @@ release carriers.
 
 ### Added
 
-- The serv8 vertical definition: eleven services covering the fourteen FitSM
+- The serv8 vertical definition: the services covering the fourteen FitSM
   processes plus the governance layer and the MCP surface.
 - `README.md` (vertical overview), `DESIGN.md` (vertical Detailed Design
   Document), `BUSINESS.md` (Business Requirements Document including the
@@ -17,11 +17,11 @@ release carriers.
   service, with priority, estimate, status, and the design section it
   implements).
 - `catalog.json` captain catalogue entries for every service.
-- The eleven service repositories, each an independent workspace under the
+- The service repositories, each an independent workspace under the
   `serv-8` organisation: `serv8-agent`, `serv8-catalog`, `serv8-ticket`,
   `serv8-cmdb`, `serv8-change`, `serv8-problem`, `serv8-ops`, `serv8-secops`,
   `serv8-supplier`, `serv8-csi`, `serv8-mcp`.
-- `serv8-sdk`: the `serv8` namespace facade and the eleven contract crates.
+- `serv8-sdk`: the `serv8` namespace facade and the contract crates.
 - `scripts/scaffold.sh`, `scripts/sqlcheck.sh` and `scripts/gen.py`: the
   generators that emit a service's common modules and validate a migration
   against the live development database.

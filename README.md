@@ -11,7 +11,7 @@ serv8 is the Sentin8 **Extension** for AI-driven IT service management. It
 implements the fourteen FitSM processes - service portfolio, service level,
 reporting, availability and continuity, capacity, customer relationship,
 supplier, incident and service request, problem, configuration, change,
-release, information security, and continual improvement - as eleven Rust
+release, information security, and continual improvement - as a set of
 services on the Sentin8 platform.
 
 The extension's distinguishing property is that every process is executed by
@@ -58,7 +58,8 @@ model and the process bindings only.
 | `{service}/README.md` | Per-service overview |
 | `{service}/service-registration.json` | The runtime registration contract (service type, M2M grants, event triggers, admin scopes, admin UI) |
 | `serv8-{desk,portal,admin,board,approvals}/` | The five operator apps: each an independent Flutter web repo with its own `PRODUCT.md`, `README.md`, `DESIGN.md`, `BUSINESS.md`, and a `service-registration.json` declaring its `apps[]` listing and scope set |
-| `serv8-e2e/` | The end-to-end suite: Playwright + TypeScript over the UI and BFF proxy only. `docs/SCENARIOS.md` is the scenario catalogue (19 groups, all 11 services + 5 apps); `scripts/guard-no-backdoor.ts` proves no spec reaches past the proxy |
+| `serv8-e2e/` | The end-to-end suite: Playwright + TypeScript over the UI and BFF proxy only. `docs/SCENARIOS.md` is the scenario catalogue (19 groups across every service and
+app); `scripts/guard-no-backdoor.ts` proves no spec reaches past the proxy |
 
 ## 4. Architecture & High-Level Design
 
@@ -254,9 +255,10 @@ and SLA work, and cross-database joins do not exist. Isolation is enforced by
 per-service PostgreSQL roles and by RLS on every tenant table, and any
 cross-schema read is declared, not implied.
 
-**Eleven services versus fourteen.** One service per FitSM process would put
-the catalogue and the SLA in separate services despite sharing every table and
-every caller. Grouping by data ownership rather than by process name keeps each
+**One service per process is not the right shape.** Putting the catalogue and
+the SLA in separate services despite sharing every table and every caller, just
+because they carry different process names, splits one writer across two
+places. Grouping by data ownership rather than by process name keeps each
 table with exactly one writer. The process names remain visible in the API
 paths, the scopes, and the agent bindings.
 
@@ -362,8 +364,8 @@ make build       # cargo build --workspace --release
 
 Constraints that apply to every service in this vertical:
 
-- Compile Rust only through `make build-rust` (platform) or `make build`
-  (vertical). Never invoke `cargo` directly.
+- Compile only through `make build-rust` (platform) or `make build`
+  (vertical). Never invoke the toolchain directly.
 - Restart services only through Sentin8:Captain (`make upgrade-instance`,
   `make restart-instance`). Never signal a process directly.
 - Never write migration code. This is a greenfield schema; change

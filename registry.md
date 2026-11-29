@@ -76,8 +76,8 @@ reaches a client bundle. Each app requests only the scopes that cover its calls.
 not register with the platform; it is a test harness that drives the five apps
 and the BFF proxy only, provisioning its own org, environments, and app
 instances through `sentin8-cli`. Its scenario catalogue is
-`serv8-e2e/docs/SCENARIOS.md` (19 groups over all eleven services and all five
-apps), and `serv8-e2e/scripts/guard-no-backdoor.ts` fails the build when any spec
+`serv8-e2e/docs/SCENARIOS.md` (19 groups over every service and every app), and
+`serv8-e2e/scripts/guard-no-backdoor.ts` fails the build when any spec
 reaches past the UI/BFF proxy.
 
 The per-service SDUI admin pages (`GET /v1/admin/ui/{page}`, rendered by

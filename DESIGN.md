@@ -13,8 +13,8 @@
 ## 1. Scope & Context
 
 The vertical owns the `serv8` PostgreSQL **database** (created by
-`sentin8-cli vertical init`), eleven services, the SDK facade, the five operator
-apps, and the runtime registrations installed by `vertical enroll` (services,
+`sentin8-cli vertical init`), its services, the SDK facade, the operator apps,
+and the runtime registrations installed by `vertical enroll` (services,
 admin scopes, event triggers, admin UI, service actions, apps). It owns no
 platform infrastructure and holds no platform-database connection.
 
@@ -78,7 +78,7 @@ graph TD
     end
 
     subgraph s8["serv8 vertical"]
-        SVC["11 services<br/>(catalog · ticket · problem · cmdb ·<br/>change · secops · ops · supplier · csi ·<br/>agent · mcp)"]
+        SVC["serv8 services<br/>(catalog · ticket · problem · cmdb ·<br/>change · secops · ops · supplier · csi ·<br/>agent · mcp)"]
         DB[("serv8 database")]
     end
 
@@ -140,9 +140,9 @@ graph TD
 
 ## 2. Runtime Architecture
 
-Each of the eleven services is a standard Sentin8 service: axum router, the
-shared authorization pipeline, a capped sqlx pool on its own schema, an outbox
-relay, an event consumer group, and an audit pusher. What varies between
+Each service in the vertical is a standard Sentin8 service: an HTTP router, the
+shared authorization pipeline, a capped connection pool on its own schema, an
+outbox relay, an event consumer group, and an audit pusher. What varies between
 services is the domain and the agent-facing operations.
 
 ### The owner / executor flow (BR-GOV-01, BR-GOV-03, BR-GOV-05)
@@ -389,7 +389,7 @@ authoritative for each kind of declaration.
 |---|---|---|
 | Service type, binary, subdomain, health path, exposure, start priority, telemetry property, `extra_env` | `{service}/service-registration.json` | `sentin8-cli vertical enroll` (parsed into `VerticalRegistry`/`RegistryService`) |
 | Captain catalogue entry (binary, database env var) | `catalog.json` at the vertical root | Sentin8:Captain via `SENTIN8_CAPTAIN_CATALOG_PATHS` |
-| Admin scopes, error codes, audit findings, event triggers, schedules, SQL migrations, M2M grants, PostgreSQL roles and their `cross_schema_grants`, policy sets, ReBAC relations, admin UI, service actions, OpenAPI | The service binary's `--print-registration --section=...` output (a `Registration` const in Rust) | `sentin8-cli vertical enroll`, which executes each binary and upserts the emitted sections |
+| Admin scopes, error codes, audit findings, event triggers, schedules, SQL migrations, M2M grants, PostgreSQL roles and their `cross_schema_grants`, policy sets, ReBAC relations, admin UI, service actions, OpenAPI | The service binary's `--print-registration --section=...` output (a registration constant emitted by the binary) | `sentin8-cli vertical enroll`, which executes each binary and upserts the emitted sections |
 
 `service-registration.json` does **not** carry admin scopes, event triggers,
 schedules, SQL, or cross-schema grants. Those are compile-time `const` slices in
@@ -759,9 +759,9 @@ E2E tests acquire every permission through real flows (sign-up, org and env
 creation, role assignment) and never use `psql`. If a required setup step has
 no API, the API is added rather than the test worked around.
 
-The E2E suite is its own repository, `serv8-e2e` (Playwright + TypeScript). Its
-scenario catalogue - 19 groups covering all eleven services and all five apps -
-lives in `serv8-e2e/docs/SCENARIOS.md`, and `serv8-e2e/scripts/guard-no-backdoor.ts`
+The E2E suite is its own repository, `serv8-e2e`. Its scenario catalogue - 19
+groups covering every service and every app - lives in
+`serv8-e2e/docs/SCENARIOS.md`, and `serv8-e2e/scripts/guard-no-backdoor.ts`
 fails the build when any spec reaches past the UI/BFF proxy. The group Makefile
 drives it with `make e2e`.
 
