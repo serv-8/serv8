@@ -18,6 +18,24 @@ SHELL := /bin/bash
 CARGO ?= cargo
 CLI ?= ../sentin8/target/release/sentin8-cli
 
+# Fleet startup mirrors the bank8/hotel8 group pattern: the group's own env
+# carries the per-service DSNs (`SERV8_*_DATABASE_URL`), the group Makefile
+# sources BOTH the tree env and its own, and captain - which propagates each
+# declared `database_env_vars` entry to the child it spawns - is started from
+# THAT environment. Without the group env every service falls back to the
+# platform `DATABASE_URL` and writes fail row-level security in the vertical
+# database, because the rows it reads and writes live in `serv8`, not `sentin8`.
+TREE_ROOT := $(abspath ..)
+ROOT_ENV := $(TREE_ROOT)/.env
+GROUP_ENV := $(CURDIR)/.env
+CLI_DIR := $(TREE_ROOT)/sentin8/sentin8-cli
+CLI_BIN := $(firstword $(wildcard $(CLI_DIR)/target/debug/sentin8-cli) $(wildcard $(CLI_DIR)/target/release/sentin8-cli))
+CLI_RUN = $(if $(CLI_BIN),$(CLI_BIN),$(CLI))
+SERVICE_TYPES := agent catalog ticket problem cmdb change secops ops supplier csi mcp
+GROUP_SCOPE := serv8:$(subst $(SPACE),$(COMMA),$(SERVICE_TYPES))
+COMMA := ,
+SPACE := $(subst ,, )
+
 # The sqlx checked macros build against COMMITTED .sqlx offline caches (the
 # platform Makefile build-one convention: builds never connect). Regenerate
 # with `make sqlx-prepare` against the live dev database.
@@ -35,7 +53,7 @@ APPS := desk portal admin board approvals
 # AFTER the `cd` into the repo, so it resolves that repo's own HEAD.
 stamp_env = SENTIN8_BUILD_PROFILE=$(if $(RELEASE),release,debug) SENTIN8_GIT_SHA=$$(git rev-parse --short HEAD 2>/dev/null)
 
-.PHONY: help init enroll build build-sdk build-services build-apps test test-apps e2e test-e2e sqlx-prepare clean status
+.PHONY: help init enroll build build-sdk build-services build-apps test test-apps e2e test-e2e sqlx-prepare clean status start stop
 
 help: ## Show this help
 	@echo "serv8/ vertical group"
@@ -99,3 +117,33 @@ status: ## Show this vertical's services in the captain fleet
 clean: ## Remove build output for every service and app
 	@for s in $(SERVICES); do ( cd serv8-$$s && $(CARGO) clean ); done
 	@for a in $(APPS); do ( cd serv8-$$a && flutter clean ) || true; done
+
+# ── fleet lifecycle ─────────────────────────────────────────────────────
+# `start` is idempotent: when the captain is already up the group joins via
+# the API (`captain start <types>`), and when it is down the group boots its
+# own scope. Either way the per-service DSNs are in the environment the CLI
+# (and therefore the captain's child spawn) inherits.
+start: ## Start this group's services (idempotent; captain up or cold)
+	@set -a; [ -f $(ROOT_ENV) ] && . $(ROOT_ENV); [ -f $(GROUP_ENV) ] && . $(GROUP_ENV); set +a; \
+	export SENTIN8_RUN_DIR="$(TREE_ROOT)/.run"; \
+	export SENTIN8_LOG_DIR="$(TREE_ROOT)/.run/logs"; \
+	export SENTIN8_CAPTAIN_SOCK="$(TREE_ROOT)/.run/captain.sock"; \
+	if $(CLI_RUN) captain services --no-infra >/dev/null 2>&1; then \
+		echo "→ captain up — starting serv8 (idempotent)"; \
+		$(CLI_RUN) captain start "$(GROUP_SCOPE)"; \
+	else \
+		echo "→ captain down — scoped boot: $(GROUP_SCOPE)"; \
+		export SENTIN8_SERVICES="$(GROUP_SCOPE)"; \
+		$(CLI_RUN) captain start; \
+	fi
+
+stop: ## Stop ONLY this group's instances; captain + platform stay up
+	@set -a; [ -f $(ROOT_ENV) ] && . $(ROOT_ENV); [ -f $(GROUP_ENV) ] && . $(GROUP_ENV); set +a; \
+	export SENTIN8_RUN_DIR="$(TREE_ROOT)/.run"; \
+	export SENTIN8_CAPTAIN_SOCK="$(TREE_ROOT)/.run/captain.sock"; \
+	if ! $(CLI_RUN) captain services --no-infra >/dev/null 2>&1; then \
+		echo "(captain not running — nothing to stop)"; exit 0; \
+	fi; \
+	keys="$$($(CLI_RUN) captain services --no-infra 2>/dev/null | awk -v types="$(SERVICE_TYPES)" 'BEGIN{split(types,t," "); for(i in t) want["serv8:" t[i]]=1} want[$$1]{print $$(NF-1)}')"; \
+	if [ -z "$$keys" ]; then echo "(no serv8 instances running)"; exit 0; fi; \
+	for k in $$keys; do echo "→ stopping $$k"; $(CLI_RUN) captain stop-instance "$$k" || exit 1; done
