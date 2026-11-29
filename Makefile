@@ -31,17 +31,36 @@ GROUP_ENV := $(CURDIR)/.env
 CLI_DIR := $(TREE_ROOT)/sentin8/sentin8-cli
 CLI_BIN := $(firstword $(wildcard $(CLI_DIR)/target/debug/sentin8-cli) $(wildcard $(CLI_DIR)/target/release/sentin8-cli))
 CLI_RUN = $(if $(CLI_BIN),$(CLI_BIN),$(CLI))
-SERVICE_TYPES := agent catalog ticket problem cmdb change secops ops supplier csi mcp
-GROUP_SCOPE := serv8:$(subst $(SPACE),$(COMMA),$(SERVICE_TYPES))
+
+# Separators BEFORE the variables that expand them: these are `:=` (immediate),
+# so a SPACE defined further down would have expanded to nothing here and the
+# comma-join below would have been a no-op.
 COMMA := ,
 SPACE := $(subst ,, )
+
+# Canonical service types carry the vertical namespace. `SERVICE_TYPES` is the
+# space-joined form (a make list, used by the stop filter); `GROUP_SCOPE` is the
+# COMMA-joined form, because the captain's boot allow-list splits on commas
+# ONLY (sentin8-captain config.rs: split(','), tokens edge-trimmed). Space-join
+# that env var and the whole group becomes ONE bogus token that matches no
+# catalog entry, so a scoped cold boot silently spawns nothing.
+SERVICE_KINDS := agent catalog ticket problem cmdb change secops ops supplier csi mcp
+SERVICE_TYPES := $(addprefix serv8:,$(SERVICE_KINDS))
+GROUP_SCOPE := $(subst $(SPACE),$(COMMA),$(SERVICE_TYPES))
+
+# Where the spawned captain looks for this group's binaries. The default
+# resolution only covers `{root}/target/<profile>`, which holds no vertical
+# service - every sibling group exports the `{repo}/target/<profile>` chain.
+BINARY_DIR = $(if $(RELEASE),release,debug)
+PREFIX_DIRS := $(wildcard $(TREE_ROOT)/sentin8/sentin8-*/target/$(BINARY_DIR)) $(abspath $(wildcard */target/$(BINARY_DIR)))
+PREFIX := $(subst $(SPACE),:,$(strip $(PREFIX_DIRS:%=%)))
 
 # The sqlx checked macros build against COMMITTED .sqlx offline caches (the
 # platform Makefile build-one convention: builds never connect). Regenerate
 # with `make sqlx-prepare` against the live dev database.
 sqlx_env = set -a; [ -f ../.env ] && . ../.env; set +a; export SQLX_OFFLINE=true
 
-SERVICES := agent catalog ticket problem cmdb change secops ops supplier csi mcp
+SERVICES := $(SERVICE_KINDS)
 SDK_DIR := serv8-sdk
 APPS := desk portal admin board approvals
 
@@ -124,12 +143,13 @@ clean: ## Remove build output for every service and app
 # own scope. Either way the per-service DSNs are in the environment the CLI
 # (and therefore the captain's child spawn) inherits.
 start: ## Start this group's services (idempotent; captain up or cold)
-	@set -a; [ -f $(ROOT_ENV) ] && . $(ROOT_ENV); [ -f $(GROUP_ENV) ] && . $(GROUP_ENV); set +a; \
+	@export SENTIN8_CAPTAIN_BINARY_PREFIX="$(PREFIX)"; \
+	set -a; [ -f $(ROOT_ENV) ] && . $(ROOT_ENV); [ -f $(GROUP_ENV) ] && . $(GROUP_ENV); set +a; \
 	export SENTIN8_RUN_DIR="$(TREE_ROOT)/.run"; \
 	export SENTIN8_LOG_DIR="$(TREE_ROOT)/.run/logs"; \
 	export SENTIN8_CAPTAIN_SOCK="$(TREE_ROOT)/.run/captain.sock"; \
 	if $(CLI_RUN) captain services --no-infra >/dev/null 2>&1; then \
-		echo "→ captain up — starting serv8 (idempotent)"; \
+		echo "→ captain up — starting serv8 (idempotent): $(SERVICE_TYPES)"; \
 		$(CLI_RUN) captain start "$(GROUP_SCOPE)"; \
 	else \
 		echo "→ captain down — scoped boot: $(GROUP_SCOPE)"; \
@@ -144,6 +164,6 @@ stop: ## Stop ONLY this group's instances; captain + platform stay up
 	if ! $(CLI_RUN) captain services --no-infra >/dev/null 2>&1; then \
 		echo "(captain not running — nothing to stop)"; exit 0; \
 	fi; \
-	keys="$$($(CLI_RUN) captain services --no-infra 2>/dev/null | awk -v types="$(SERVICE_TYPES)" 'BEGIN{split(types,t," "); for(i in t) want["serv8:" t[i]]=1} want[$$1]{print $$(NF-1)}')"; \
+	keys="$$($(CLI_RUN) captain services --no-infra 2>/dev/null | awk -v types="$(SERVICE_TYPES)" 'BEGIN{split(types,t," "); for(i in t) want[t[i]]=1} want[$$1]{print $$(NF-1)}')"; \
 	if [ -z "$$keys" ]; then echo "(no serv8 instances running)"; exit 0; fi; \
 	for k in $$keys; do echo "→ stopping $$k"; $(CLI_RUN) captain stop-instance "$$k" || exit 1; done
