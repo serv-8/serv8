@@ -78,7 +78,7 @@ graph TD
         CRON["Sentin8:Cron<br/>scheduled agents"]
         AI["Sentin8:AI<br/>agent plane: runs, tools, approvals"]
         BFF["Sentin8:BFF<br/>token-holding proxy"]
-        DASH["Sentin8:Dash<br/>RFW rendering host"]
+        DASH["Sentin8:Dash<br/>SDUI rendering host"]
         DB[("sentin8 database")]
     end
 

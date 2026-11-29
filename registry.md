@@ -80,10 +80,10 @@ instances through `sentin8-cli`. Its scenario catalogue is
 apps), and `serv8-e2e/scripts/guard-no-backdoor.ts` fails the build when any spec
 reaches past the UI/BFF proxy.
 
-The per-service RFW admin pages (`GET /v1/admin/ui/{page}`, rendered by
+The per-service SDUI admin pages (`GET /v1/admin/ui/{page}`, rendered by
 Sentin8:Dash) remain: they are the field-level admin surface, and the apps are
 the role-level surface. The two do not overlap - an app composes cross-record
-work, an RFW page edits one service's definition.
+work, an SDUI page edits one service's definition.
 
 App scopes are the ones each app's client actually calls, declared in the app's
 `service-registration.json`. `Serv8:Approvals` carries the narrowest set (the

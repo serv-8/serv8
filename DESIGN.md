@@ -34,7 +34,7 @@ Each is a Flutter web repo that reads services only through the Sentin8:BFF
 | `serv8-board` | operations board - breach, availability, capacity, DR | ops |
 | `serv8-approvals` | the human decision queue for parked gates | agent |
 
-The field-level admin surface remains the per-service RFW pages served by
+The field-level admin surface remains the per-service SDUI pages served by
 `GET /v1/admin/ui/{page}` and rendered by Sentin8:Dash. The two surfaces do not
 overlap and neither is a second source of truth: both write through the service
 that owns the record.
@@ -50,7 +50,7 @@ that owns the record.
 | Scheduling of recurring agent runs | Sentin8:Cron |
 | Model inference, tool dispatch, run records, approval state | Sentin8:AI |
 | Client-facing proxy, token custody | Sentin8:BFF |
-| Admin UI rendering | Sentin8:Dash (RFW) |
+| Admin UI rendering | Sentin8:Dash (SDUI) |
 | Object storage for attachments, runbook artifacts | Sentin8:Storage |
 
 ### System context
@@ -93,7 +93,7 @@ graph TD
     CRON -->|"scheduled entry"| AI
     SVC -->|"POST /v1/audit"| SYS
     SVC -->|"object put/get"| STOR
-    DASH -->|"RFW page fetch"| SVC
+    DASH -->|"SDUI page fetch"| SVC
     SVC -.->|"JWKS verify + DCR register"| AUTH
 ```
 
@@ -105,7 +105,7 @@ graph TD
         R1["/v1 public routes<br/>user + M2M"]
         R2["/v1/internal routes<br/>proxy-back only"]
         R3["/v1/admin routes<br/>RFU + admin scopes"]
-        R4["GET /v1/admin/ui/{page}<br/>RFW definitions"]
+        R4["GET /v1/admin/ui/{page}<br/>SDUI definitions"]
     end
     subgraph dom["Domain layer (per service)"]
         D1["pure domain functions<br/>state transitions + invariants"]
@@ -172,7 +172,7 @@ sequenceDiagram
     else autonomy = execute_gated and risk class gated
         DOM-->>AI: 202 awaiting_approval (approval id)
         AI->>FLOW: create approval workflow (correlation = run id)
-        FLOW->>OWN: approval task (RFW page + notification)
+        FLOW->>OWN: approval task (SDUI page + notification)
         OWN->>FLOW: approve / deny
         FLOW->>DOM: POST /v1/internal/approvals/{id}/apply (M2M)
         DOM->>DOM: re-validate scope + autonomy, then apply
@@ -375,8 +375,8 @@ declared set of emitted events.
 |---|---|---|
 | `/v1/...` | Users via BFF; agents via M2M | Shield policy on `serv8:{service}:{resource}:{action}`, RLS context from token |
 | `/v1/internal/...` | Flow proxy-back; agent approval application | M2M scope `serv8:{service}:internal:execute`; never reachable from BFF |
-| `/v1/admin/...` | Platform/env administrators, RFW forms | `serv8:{service}:admin:manage`; RFU POST aliases for update/delete |
-| `/v1/admin/ui/{page}` | Sentin8:Dash RFW host | `serv8:{service}:admin:ui:read` |
+| `/v1/admin/...` | Platform/env administrators, SDUI forms | `serv8:{service}:admin:manage`; RFU POST aliases for update/delete |
+| `/v1/admin/ui/{page}` | Sentin8:Dash SDUI host | `serv8:{service}:admin:ui:read` |
 
 ### Where the registration contract is declared
 

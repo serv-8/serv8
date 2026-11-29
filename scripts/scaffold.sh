@@ -100,7 +100,7 @@ sentin8-build-info = { path = "../../sentin8/sentin8-sdk/core/build-info" }
 sentin8-idempotency = { path = "../../sentin8/sentin8-sdk/core/idempotency" }
 sentin8-membus = { path = "../../sentin8/sentin8-sdk/bus/membus" }
 sentin8-openapi = { path = "../../sentin8/sentin8-sdk/core/openapi" }
-sentin8-rfw = { path = "../../sentin8/sentin8-sdk/core/rfw" }
+sentin8-sdui = { path = "../../sentin8/sentin8-sdk/core/sdui" }
 sentin8-service-discovery = { path = "../../sentin8/sentin8-sdk/core/service-discovery" }
 
 [patch."https://github.com/serv-8/serv8-sdk"]
