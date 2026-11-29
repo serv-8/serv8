@@ -70,6 +70,16 @@ reaches a client bundle. Each app requests only the scopes that cover its calls.
 | `Serv8:Board` | `serv8-board` | Availability, capacity and operations owners | staff |
 | `Serv8:Approvals` | `serv8-approvals` | Process owners and CAB members deciding parked gates | staff |
 
+## End-to-end suite
+
+`serv8-e2e` is the vertical's end-to-end repo (Playwright + TypeScript). It does
+not register with the platform; it is a test harness that drives the five apps
+and the BFF proxy only, provisioning its own org, environments, and app
+instances through `sentin8-cli`. Its scenario catalogue is
+`serv8-e2e/docs/SCENARIOS.md` (19 groups over all eleven services and all five
+apps), and `serv8-e2e/scripts/guard-no-backdoor.ts` fails the build when any spec
+reaches past the UI/BFF proxy.
+
 The per-service RFW admin pages (`GET /v1/admin/ui/{page}`, rendered by
 Sentin8:Dash) remain: they are the field-level admin surface, and the apps are
 the role-level surface. The two do not overlap - an app composes cross-record

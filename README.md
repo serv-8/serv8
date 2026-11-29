@@ -58,6 +58,7 @@ model and the process bindings only.
 | `{service}/README.md` | Per-service overview |
 | `{service}/service-registration.json` | The runtime registration contract (service type, M2M grants, event triggers, admin scopes, admin UI) |
 | `serv8-{desk,portal,admin,board,approvals}/` | The five operator apps: each an independent Flutter web repo with its own `PRODUCT.md`, `README.md`, `DESIGN.md`, `BUSINESS.md`, and a `service-registration.json` declaring its `apps[]` listing and scope set |
+| `serv8-e2e/` | The end-to-end suite: Playwright + TypeScript over the UI and BFF proxy only. `docs/SCENARIOS.md` is the scenario catalogue (19 groups, all 11 services + 5 apps); `scripts/guard-no-backdoor.ts` proves no spec reaches past the proxy |
 
 ## 4. Architecture & High-Level Design
 

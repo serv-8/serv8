@@ -27,11 +27,11 @@ SERVICES := agent catalog ticket problem cmdb change secops ops supplier csi mcp
 SDK_DIR := serv8-sdk
 APPS := desk portal admin board approvals
 
-.PHONY: help init enroll build build-sdk build-services build-apps test test-apps sqlx-prepare clean status
+.PHONY: help init enroll build build-sdk build-services build-apps test test-apps e2e test-e2e sqlx-prepare clean status
 
 help: ## Show this help
 	@echo "serv8/ vertical group"
-	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 init: ## Create the serv8 database and apply every service's SQL
 	$(CLI) vertical init $(SERVICES)
@@ -71,6 +71,14 @@ test-apps: ## Analyze and test every Flutter app
 		echo "== serv8-$$a"; \
 		( cd serv8-$$a && flutter analyze && flutter test ); \
 	done
+
+e2e: ## Run the end-to-end suite (needs a booted fleet + SENTIN8_DOMAIN)
+	@test -d serv8-e2e || { \
+		echo "ERROR: serv8-e2e missing - clone the vertical repo" >&2; exit 1; \
+	}
+	@cd serv8-e2e && $(MAKE) test
+
+test-e2e: e2e ## Alias for e2e
 
 sqlx-prepare: ## Regenerate the .sqlx offline caches against the live dev DB
 	@set -e; for s in $(SERVICES); do \

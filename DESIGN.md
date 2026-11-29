@@ -757,6 +757,12 @@ E2E tests acquire every permission through real flows (sign-up, org and env
 creation, role assignment) and never use `psql`. If a required setup step has
 no API, the API is added rather than the test worked around.
 
+The E2E suite is its own repository, `serv8-e2e` (Playwright + TypeScript). Its
+scenario catalogue - 19 groups covering all eleven services and all five apps -
+lives in `serv8-e2e/docs/SCENARIOS.md`, and `serv8-e2e/scripts/guard-no-backdoor.ts`
+fails the build when any spec reaches past the UI/BFF proxy. The group Makefile
+drives it with `make e2e`.
+
 ## 10. Open Questions
 
 - **pgvector index strategy.** HNSW versus IVFFlat for the known-error and
