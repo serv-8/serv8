@@ -277,7 +277,7 @@ help: ## Show this help
 
 build: ## Build the web bundle (version-stamped)
 	@BUILD_HASH=\$\$(git log -1 --format=%cd --date=format:%y%m%d-%H%M 2>/dev/null); \\
-	flutter build web --release --dart-define=SENTIN8_VERSION=\$\${BUILD_HASH:-dev}
+	flutter build web --release \\\n          --no-web-resources-cdn \\\n          --dart-define=SENTIN8_VERSION=\$${BUILD_HASH:-dev}
 
 run: ## Flutter web dev server (port \$(APP_PORT))
 	@flutter run -d web --web-hostname=0.0.0.0 --web-port=\$(APP_PORT)

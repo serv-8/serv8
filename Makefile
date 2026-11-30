@@ -165,7 +165,8 @@ build-apps: ## Build every Flutter web app (needs the shared sentin8-flutter SDK
 	}
 	@set -e; for a in $(APPS); do \
 		echo "== serv8-$$a"; \
-		( cd serv8-$$a && flutter pub get && flutter build web --release ); \
+		( cd serv8-$$a && flutter pub get && \
+		  flutter build web --release --no-web-resources-cdn ); \
 	done
 
 test-apps: ## Analyze and test every Flutter app
