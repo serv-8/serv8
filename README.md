@@ -1,5 +1,7 @@
 # serv8 - the Sentin8 service management extension
 
+**Website: [serv.sentin8.dev](https://serv.sentin8.dev/)** - the product pages, the design of record per service, and the security model.
+
 > Audience: anyone evaluating or onboarding to serv8. This file is the
 > overview (what the extension is, why it exists, how it fits the platform).
 > For wire-level and table-level detail read `DESIGN.md`; for the business
