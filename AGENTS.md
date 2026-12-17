@@ -11,7 +11,7 @@
 - Domain unit: **extension** (`serv8/vertical-registry.json` declares
   `kind: extension` - the only one today). GitHub org: `serv-8`.
 - Group version: `VERSION` = `1.0.0` (group `CHANGELOG.md` carried).
-- Platform facade: `sentin8` git tag `sdk-v1.1.5`. Group facade: `serv8-sdk`,
+- Platform facade: `sentin8` git tag `sdk-v1.0.6`. Group facade: `serv8-sdk`,
   current tag `serv8-sdk-v1.3.0`.
 - Registry: `vertical-registry.json` + `catalog.json` + `registry.md` (the
   readable registration contract).
@@ -40,7 +40,7 @@
   additions in `.env` per-machine, never committed.
 - `sqlx-prepare` regenerates `.sqlx` caches against the live dev DB before
   tests after SQL changes; group builds run `SQLX_OFFLINE=true`.
-- Dependencies: `sentin8` git tag `sdk-v1.1.5`, `serv8` git tag
+- Dependencies: `sentin8` git tag `sdk-v1.0.6`, `serv8` git tag
   `serv8-sdk-v1.3.0` - tags only; any dev-tree `[patch]` override is a
   defect to remove before merge.
 
