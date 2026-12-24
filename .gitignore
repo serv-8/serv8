@@ -11,7 +11,7 @@
 /.env
 /.env.*
 
-# Temporary files (AGENTS.md discipline: scratch under .tmp/)
+# Tool-owned runtime state (e2e fixtures, CLI homes; agent scratch lives under /tmp/)
 /.tmp/
 /.run/
 
