@@ -97,8 +97,8 @@ sqlx_env = set -a; [ -f ../.env ] && . ../.env; set +a; export SQLX_OFFLINE=true
 SENTIN8_TLS_CA_PEM ?= $(HOME)/.sentin8/acme/classical/ca/root-ca.crt
 SENTIN8_TLS_CLIENT_CA_PEM ?= $(SENTIN8_TLS_CA_PEM)
 export SENTIN8_TLS_CA_PEM SENTIN8_TLS_CLIENT_CA_PEM
-export SENTIN8_RUN_DIR = $(TREE_ROOT)/.run
-export SENTIN8_SECRETS_DIR = $(SENTIN8_RUN_DIR)/secrets
+export SENTIN8_RUN_DIR = $(if $(XDG_RUNTIME_DIR),$(XDG_RUNTIME_DIR)/sentin8,$(TREE_ROOT)/tmp/sentin8)
+export SENTIN8_SECRETS_DIR = $(HOME)/.sentin8/secrets
 export SENTIN8_M2M_CREDENTIALS_DIR = $(SENTIN8_SECRETS_DIR)/m2m-credentials
 export SENTIN8_DOMAIN ?= local.sentin8.dev
 
@@ -205,9 +205,9 @@ clean: ## Remove build output for every service and app
 # (and therefore the captain's child spawn) inherits.
 start: ## Start this group's services (idempotent; captain up or cold)
 	set -a; [ -f $(ROOT_ENV) ] && . $(ROOT_ENV); [ -f $(GROUP_ENV) ] && . $(GROUP_ENV); set +a; \
-	export SENTIN8_RUN_DIR="$(TREE_ROOT)/.run"; \
-	export SENTIN8_LOG_DIR="$(TREE_ROOT)/.run/logs"; \
-	export SENTIN8_CAPTAIN_SOCK="$(TREE_ROOT)/.run/captain.sock"; \
+	export SENTIN8_RUN_DIR="$(if $(XDG_RUNTIME_DIR),$(XDG_RUNTIME_DIR)/sentin8,$(TREE_ROOT)/tmp/sentin8)"; \
+	export SENTIN8_LOG_DIR="$(TREE_ROOT)/logs"; \
+	export SENTIN8_CAPTAIN_SOCK="$(SENTIN8_RUN_DIR)/captain.sock"; \
 	if $(CLI_RUN) captain services --no-infra >/dev/null 2>&1; then \
 		echo "→ captain up — starting serv8 (idempotent): $(SERVICE_TYPES)"; \
 		$(CLI_RUN) captain start "$(GROUP_SCOPE)" || { \
@@ -229,8 +229,8 @@ start: ## Start this group's services (idempotent; captain up or cold)
 
 stop: ## Stop ONLY this group's instances; captain + platform stay up
 	@set -a; [ -f $(ROOT_ENV) ] && . $(ROOT_ENV); [ -f $(GROUP_ENV) ] && . $(GROUP_ENV); set +a; \
-	export SENTIN8_RUN_DIR="$(TREE_ROOT)/.run"; \
-	export SENTIN8_CAPTAIN_SOCK="$(TREE_ROOT)/.run/captain.sock"; \
+	export SENTIN8_RUN_DIR="$(if $(XDG_RUNTIME_DIR),$(XDG_RUNTIME_DIR)/sentin8,$(TREE_ROOT)/tmp/sentin8)"; \
+	export SENTIN8_CAPTAIN_SOCK="$(SENTIN8_RUN_DIR)/captain.sock"; \
 	if ! $(CLI_RUN) captain services --no-infra >/dev/null 2>&1; then \
 		echo "(captain not running — nothing to stop)"; exit 0; \
 	fi; \
@@ -252,9 +252,9 @@ stop: ## Stop ONLY this group's instances; captain + platform stay up
 restart-captain: ## Replace the captain so its binary prefix includes serv8 (zero service downtime)
 	@$(CLI_REQUIRED)
 	set -a; [ -f $(ROOT_ENV) ] && . $(ROOT_ENV); [ -f $(GROUP_ENV) ] && . $(GROUP_ENV); set +a; \
-	export SENTIN8_RUN_DIR="$(TREE_ROOT)/.run"; \
-	export SENTIN8_LOG_DIR="$(TREE_ROOT)/.run/logs"; \
-	export SENTIN8_CAPTAIN_SOCK="$(TREE_ROOT)/.run/captain.sock"; \
+	export SENTIN8_RUN_DIR="$(if $(XDG_RUNTIME_DIR),$(XDG_RUNTIME_DIR)/sentin8,$(TREE_ROOT)/tmp/sentin8)"; \
+	export SENTIN8_LOG_DIR="$(TREE_ROOT)/logs"; \
+	export SENTIN8_CAPTAIN_SOCK="$(SENTIN8_RUN_DIR)/captain.sock"; \
 	echo "→ prefix carries $(words $(PREFIX_DIRS)) target dir(s), incl. serv8"; \
 	echo "→ upgrade-self: replaces the supervisor only; running services are adopted"; \
 	$(CLI_RUN) captain upgrade-self; \
