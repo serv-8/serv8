@@ -207,7 +207,7 @@ cat > "$app/Makefile" <<MAKEFILE
 #
 # Self-contained dev controls for THIS app. Sources the root .env for fleet
 # env, guarantees the dev infra, and uses an ABSOLUTE
-# Binary paths are enrollment-recorded (BINPATH-1: captain:binary:{service_type}).
+# Binary paths are enrollment-recorded (captain:binary:{service_type}).
 #
 # The backend deps are the Sentin8 platform base plus the serv8 services this
 # app reads through the BFF proxy. Tokens never reach the client (§4.5.5).

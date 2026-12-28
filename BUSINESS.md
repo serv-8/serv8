@@ -432,10 +432,10 @@ serv8 code, because serv8 must stay free of platform-database access.
 
 | Gap | Requirement | What is missing | Story |
 |---|---|---|---|
-| G1 | BR-GOV-02, BR-GOV-03 | No confidence score is stored on the platform run or tool-call record, so the "below 80 percent" gate has no source | `AGENTCONF-1` |
-| G2 | BR-GOV-05 | The platform agent record has no shadow state; only active and disabled exist | `AGENTAUTO-1` |
-| G3 | BR-GOV-03 | No spend threshold on the platform agent policy, so the financial gate cannot be configured | `AGENTSPEND-1` |
-| G4 | BR-GOV-04 | The MCP surface needs the platform's `service_actions` catalogue to admit a tool kind that carries an MCP tool schema; today the kinds are HTTP action, Flow workflow, Func module, and builtin | `AGENTMCP-1` |
+| G1 | BR-GOV-02, BR-GOV-03 | No confidence score is stored on the platform run or tool-call record, so the "below 80 percent" gate has no source | `` |
+| G2 | BR-GOV-05 | The platform agent record has no shadow state; only active and disabled exist | `` |
+| G3 | BR-GOV-03 | No spend threshold on the platform agent policy, so the financial gate cannot be configured | `` |
+| G4 | BR-GOV-04 | The MCP surface needs the platform's `service_actions` catalogue to admit a tool kind that carries an MCP tool schema; today the kinds are HTTP action, Flow workflow, Func module, and builtin | `` |
 
 Until G1 to G3 land, the serv8 side can still record its own gate decisions, but
 the confidence gate cannot read a platform score and must fail closed, which

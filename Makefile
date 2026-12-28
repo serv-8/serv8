@@ -214,7 +214,7 @@ start: ## Start this group's services (idempotent; captain up or cold)
 			echo "" >&2; \
 			echo "ERROR: the running captain could not spawn a serv8 binary." >&2; \
 			echo "       It resolves each binary from the enrollment record" >&2; \
-			echo "       (captain:binary:{service_type}, BINPATH-1) - a service" >&2; \
+			echo "       (captain:binary:{service_type}) - a service" >&2; \
 			echo "       that was never enrolled is invisible to it." >&2; \
 			echo "" >&2; \
 			echo "       Enroll this group so its binaries are recorded:" >&2; \
@@ -240,7 +240,7 @@ stop: ## Stop ONLY this group's instances; captain + platform stay up
 
 # ── captain restart (opt-in, whole-platform) ────────────────────────────
 # A captain resolves service binaries from the
-# Binary paths are enrollment-recorded (BINPATH-1: captain:binary:{service_type}).
+# Binary paths are enrollment-recorded (captain:binary:{service_type}).
 # no `binary_path` - so a captain started from another group's Makefile cannot
 # see this group's target dirs and every spawn fails with
 # `spawn serv8:<svc>: No such file or directory (os error 2)`.
